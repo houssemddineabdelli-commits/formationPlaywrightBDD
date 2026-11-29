@@ -1,0 +1,7 @@
+payment:
+  cardName: "HoussemEddine"
+  cardNumber: "6698898652148745"
+  cvc: "852"
+  expiryMonth: "12"
+  expiryYear: "2029"
+  test: "123"

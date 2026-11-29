@@ -1,0 +1,29 @@
+{
+  "name": "formationplaywrightbdd",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "pretest": "rimraf allure-results",
+    "test": "cucumber-js --config cucumber.config.js",
+    "test:dry": "cucumber-js --config cucumber.config.js --dry-run --format progress",
+    "report": "node scripts/generate-reports.js",
+    "clean": "rimraf allure-results allure-report"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^26.6.5",
+    "allure-cucumberjs": "^3.13.0",
+    "allure-playwright": "^3.13.0",
+    "rimraf": "^6.1.4",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.9",
+    "js-yaml": "^5.5.0"
+  }
+}

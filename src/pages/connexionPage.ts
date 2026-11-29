@@ -1,0 +1,60 @@
+import { Locator, Page } from "@playwright/test";
+import { BasePage } from "./basePage";
+import 'dotenv/config';
+
+export class LoginPage extends BasePage {
+
+    //declarer les locators(elements web)
+    readonly emailInput: Locator;
+    readonly passwordInput: Locator;
+    readonly LoginButton: Locator;
+    readonly loggedInText: Locator;
+    readonly errorMessage: Locator
+   
+    constructor(page: Page) {
+        super(page);
+        this.emailInput = page.locator('[data-qa="login-email"]');
+        this.passwordInput = page.locator('[data-qa="login-password"]');
+        this.LoginButton = page.locator('[data-qa="login-button"]');
+        this.loggedInText = page.locator('li').filter({ hasText: 'Logged in as' });
+        this.errorMessage = page.locator('form[action="/login"] p');
+
+    }
+
+    //définition de méthodes
+    async navigate(): Promise<void> {
+        await this.page.goto(process.env.BASE_URL || "");
+        this.acceptCookies();
+    }
+
+    async fillEMail(): Promise<void> {
+        await this.emailInput.fill(process.env.TEST_USER_EMAIL || "");
+    }
+
+    async fillPassword(): Promise<void> {
+        await this.passwordInput.fill(process.env.TEST_USER_PASSWORD || "");
+    }
+
+    async fillEmailInvalide(email: string): Promise<void> {
+        await this.emailInput.fill(email);
+    }
+
+    async fillPasswordInvalide(password: string): Promise<void> {
+        await this.passwordInput.fill(password);
+    }
+
+    async clickLoginButton(): Promise<void> {
+        await this.LoginButton.click();
+    }
+
+    async getLoggedIn(): Promise<string> {
+        const textObtenu = await this.loggedInText.textContent() ?? '';
+        return textObtenu.trim();
+    }
+    
+    async getValidationMessage(): Promise<string> {
+        return await this.emailInput.evaluate(el => {
+            return (el as HTMLInputElement).validationMessage
+        });
+    }
+} 
