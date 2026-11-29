@@ -3,6 +3,7 @@ import { After, AfterAll, Before, BeforeAll, setDefaultTimeout, Status } from "@
 import { pageFixture } from "../support/pageFixture";
 import { ProductsPage } from "../pages/produitsPage";
 import * as fs from "fs";
+//commentairee test github action
 let browser: Browser;
 let context: BrowserContext;
 
