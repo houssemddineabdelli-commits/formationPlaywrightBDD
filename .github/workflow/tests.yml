@@ -1,0 +1,92 @@
+#nom du workflow
+name: BDD playwright tests
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+#declenché a chaque push et pull request sur la branche main
+
+jobs:
+  test:
+    name: Run playwright tests
+    runs-on: ubuntu-latest
+    #machine virtuelle ubuntu de github
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        #recupere le code du repo sur la machine virtuelle
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          #installe nodejs version 24 et active le cache npm pour les dependances
+
+      - name: Install dependencies
+        run: npm ci
+        #installe les dependances du projet
+
+      - name: install Playwright Browsers 
+        run: npx playwright install --with-deps chromium
+        #télecharger chromium sur la machine virtuelle pour les tests
+
+      - name: install JAVA (pour allure report)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          #installe java version 21 pour allure report
+
+      - name: install allure CLI
+        run: npm install -g allure-commandline --save-dev
+          #installe allure commandline pour generer les rapports allure
+
+      - name: create allure report folder
+        run: 
+          mkdir -p allure-results
+          mkdir -p rapports/videos
+          mkdir -p rapports/screenshots
+        #cree le dossier allure-results pour stocker les resultats des tests et
+        #cree le dossier rapports/videos pour stocker les videos des tests et
+        #cree le dossier rapports/screenshots pour stocker les screenshots des tests
+
+      - name: create .env file
+        run: |
+          echo "BASE_URL=${{ secrets.BASE_URL }}" >> .env
+          echo "TEST_USER_EMAIL=${{ secrets.TEST_USER_EMAIL }}" >> .env
+          echo "TEST_USER_PASSWORD=${{ secrets.TEST_USER_PASSWORD }}" >> .env
+        #cree le fichier .env avec la variable d'environnement BASE_URL test_user_email 
+        #et test_user_password pour les tests
+
+      - name: Run tests
+        run: npm test
+        continue-on-error: true
+        # continue-on-error: true permet de continuer l'execution du workflow meme si les tests echouent
+        #lance les tests avec la commande npm test
+        env:
+          CI: true
+        
+      - name: Generate Allure Report
+        run: allure generate allure-results --clean -o rapports/allure-report
+        if : always()
+        #genere le rapport allure a partir des resultats des tests et le stocke dans le dossier rapports/allure-report
+
+      - name: Upload Allure Report
+        uses: actions/upload-artifact@v4
+        if : always()
+        with:
+          name: allure-report
+          path: rapports/allure-report
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        if : github.ref == 'refs/heads/main'
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./rapports/allure-report
+          
+      
