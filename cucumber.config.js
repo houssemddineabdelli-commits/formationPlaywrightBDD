@@ -18,7 +18,7 @@ module.exports = {
         
         ],
 
-        tags: '@register',
+        tags: '@connexionValide',
         formatOptions: { snippetInterface: 'async-await' },
     }
 }
