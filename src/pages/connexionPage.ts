@@ -51,13 +51,6 @@ export class LoginPage extends BasePage {
     async getLoggedIn(): Promise<string> {
         const email = process.env.TEST_USER_EMAIL ?? "";
         const pwd = process.env.TEST_USER_PASSWORD ?? "";
-        console.log("Email length =", email.length, "| quotes =", /^["']|["']$/.test(email), "| spaces =", email !== email.trim(), "| has @ =", email.includes("@"));
-        console.log("Password length =", pwd.length, "| quotes =", /^["']|["']$/.test(pwd), "| spaces =", pwd !== pwd.trim());
-
-        console.log("Email set =", !!process.env.TEST_USER_EMAIL);
-        console.log("Password set =", !!process.env.TEST_USER_PASSWORD);
-        console.log("Current URL =", this.page.url());
-        console.log("Error message =", await this.errorMessage.textContent().catch(() => "none"));
         const textObtenu = await this.loggedInText.textContent() ?? '';
         return textObtenu.trim();
     }
