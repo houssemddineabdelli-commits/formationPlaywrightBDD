@@ -10,7 +10,7 @@ export class LoginPage extends BasePage {
     readonly LoginButton: Locator;
     readonly loggedInText: Locator;
     readonly errorMessage: Locator
-   
+
     constructor(page: Page) {
         super(page);
         this.emailInput = page.locator('[data-qa="login-email"]');
@@ -24,10 +24,13 @@ export class LoginPage extends BasePage {
     //définition de méthodes
     async navigate(): Promise<void> {
         await this.page.goto(process.env.BASE_URL || "");
-        this.acceptCookies();
+        await this.acceptCookies();
     }
 
     async fillEMail(): Promise<void> {
+        console.log("BASE_URL =", process.env.BASE_URL);
+        console.log("Current URL =", this.page.url());
+        console.log("Title =", await this.page.title());
         await this.emailInput.fill(process.env.TEST_USER_EMAIL || "");
     }
 
@@ -51,7 +54,7 @@ export class LoginPage extends BasePage {
         const textObtenu = await this.loggedInText.textContent() ?? '';
         return textObtenu.trim();
     }
-    
+
     async getValidationMessage(): Promise<string> {
         return await this.emailInput.evaluate(el => {
             return (el as HTMLInputElement).validationMessage
