@@ -1,4 +1,3 @@
-# nom du workflow
 name: BDD playwright tests
 
 on:
@@ -8,7 +7,13 @@ on:
     branches: [ "main" ]
 
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   test:
@@ -55,7 +60,7 @@ jobs:
 
       - name: Run tests
         run: npm test
-        continue-on-error: true
+        continue-on-error: true   
         env:
           CI: true
 
@@ -63,13 +68,29 @@ jobs:
         if: always()
         run: allure generate allure-results --clean -o rapports/allure-report
 
-      - name: Upload Allure Report
+      - name: Upload Allure Report (artifact téléchargeable)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: allure-report
           path: rapports/allure-report
 
-      - name: Deploy to GitHub Pages
+      - name: Upload Pages artifact
         if: always() && github.ref == 'refs/heads/main' && hashFiles('rapports/allure-report/index.html') != ''
-        uses: peaceiris/actions-gh-pages@v4
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: rapports/allure-report
+
+  deploy:
+    name: Deploy Allure to Pages
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
