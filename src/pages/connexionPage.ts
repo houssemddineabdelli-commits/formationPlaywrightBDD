@@ -1,4 +1,4 @@
-import { Locator, Page } from "@playwright/test";
+import { expect, Locator, Page } from "@playwright/test";
 import { BasePage } from "./basePage";
 import 'dotenv/config';
 
@@ -23,8 +23,9 @@ export class LoginPage extends BasePage {
 
     //définition de méthodes
     async navigate(): Promise<void> {
-        await this.page.goto(process.env.BASE_URL || "");
+        await this.page.goto(`${process.env.BASE_URL}/login`, { waitUntil: "domcontentloaded" });
         await this.acceptCookies();
+        await expect(this.emailInput).toBeVisible();
     }
 
     async fillEMail(): Promise<void> {
