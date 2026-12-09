@@ -29,9 +29,6 @@ export class LoginPage extends BasePage {
     }
 
     async fillEMail(): Promise<void> {
-        console.log("BASE_URL =", process.env.BASE_URL);
-        console.log("Current URL =", this.page.url());
-        console.log("Title =", await this.page.title());
         await this.emailInput.fill(process.env.TEST_USER_EMAIL || "");
     }
 
@@ -52,6 +49,11 @@ export class LoginPage extends BasePage {
     }
 
     async getLoggedIn(): Promise<string> {
+
+        console.log("Email set =", !!process.env.TEST_USER_EMAIL);
+        console.log("Password set =", !!process.env.TEST_USER_PASSWORD);
+        console.log("Current URL =", this.page.url());
+        console.log("Error message =", await this.errorMessage.textContent().catch(() => "none"));
         const textObtenu = await this.loggedInText.textContent() ?? '';
         return textObtenu.trim();
     }
