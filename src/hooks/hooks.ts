@@ -12,7 +12,7 @@ setDefaultTimeout(60000);
 
 // Lance une seule instance de Chromium pour toute la suite de tests.
 BeforeAll(async function () {
-    browser = await chromium.launch({ headless: false });
+    browser = await chromium.launch({ headless: true });
 });
 
 // Prépare un contexte et une page isolés pour chaque scénario.
